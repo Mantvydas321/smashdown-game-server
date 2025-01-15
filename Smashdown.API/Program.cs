@@ -1,4 +1,6 @@
 
+using Smashdown.API.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 if (!builder.Environment.IsDevelopment())
@@ -9,6 +11,9 @@ if (!builder.Environment.IsDevelopment())
 var app = builder.Build();
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+
+var staticFileOptions = StaticFileCachePolicy.CreateStaticFileOptions();
+app.UseStaticFiles(staticFileOptions);
+
 
 app.Run();
