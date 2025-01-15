@@ -77,6 +77,7 @@ class Application {
         const py = clamp(this.canvas.height / 2 + y * this.canvas.height / 2, 0, this.canvas.height);
 
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.beginPath();
         this.ctx.fillStyle = "rgb(0,0,0)";
         this.ctx.moveTo(this.canvas.width / 2, this.canvas.height / 2);
         this.ctx.lineTo(px, py);
@@ -115,10 +116,15 @@ class Application {
         if (this.state !== 'running') {
             let x = event.accelerationIncludingGravity.x;
             let y = event.accelerationIncludingGravity.y;
-            const mag = Math.sqrt(x * x + y * y);
+            let z = event.accelerationIncludingGravity.z;
+            
+            const mag = Math.sqrt(x * x + y * y + z * z);
             if (mag > 1.0) {
                 x /= mag;
                 y /= mag;
+            } else {
+                x = 0.0;
+                y = 0.0;
             }
             this.updateCanvas(x, y);
         }
