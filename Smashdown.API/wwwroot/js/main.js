@@ -1,0 +1,130 @@
+
+function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+}
+
+class Application {
+    
+    constructor() {
+        this.state = 'loading';
+        this.playerName = null;
+        
+        this.loadingDiv = document.getElementById('loading-container');
+        this.errorDiv = document.getElementById('error-container');
+        this.registerDiv = document.getElementById('register-container');
+        this.runningDiv = document.getElementById('running-container');
+        
+        this.errorText = document.getElementById('error-text');
+        this.form = document.getElementById('player-form');
+        this.nameInput = document.getElementById('name-input');
+        this.canvas = document.getElementById('running-canvas');
+
+        this.ctx = this.canvas.getContext('2d');
+    }
+
+    load() {
+        if (!this.loadingDiv || !this.errorDiv|| !this.registerDiv || !this.runningDiv ||
+            !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
+        ) {
+            this.showError('Loading error');
+            return;
+        }
+        
+        let isDeviceMotionSupported = 'ondevicemotion' in window;
+        if (!isDeviceMotionSupported) {
+            this.showError('Device motion is not supported');
+            return;
+        }
+
+        addEventListener('devicemotion', (event) => this.onDeviceMotion(event));
+        this.form.addEventListener('submit', (event) => this.onFormSubmit(event));
+    }
+    
+    showError(errorMsg) {
+        this.state = 'error';
+        this.errorText.textContent = errorMsg;
+        this.changeView(this.errorDiv);
+    }
+    
+    changeView(viewDiv) {
+        if (viewDiv === this.loadingDiv) {
+            this.loadingDiv.style.display = 'block';
+        } else {
+            this.loadingDiv.style.display = 'None';
+        }
+
+        if (viewDiv === this.errorDiv) {
+            this.errorDiv.style.display = 'block';
+        } else {
+            this.errorDiv.style.display = 'None';
+        }
+
+        if (viewDiv === this.registerDiv) {
+            this.registerDiv.style.display = 'block';
+        } else {
+            this.registerDiv.style.display = 'None';
+        }
+
+        if (viewDiv === this.runningDiv) {
+            this.runningDiv.style.display = 'block';
+        } else {
+            this.runningDiv.style.display = 'None';
+        }
+    }
+
+    updateCanvas(x, y) {
+        const px = clamp(this.canvas.width / 2 + x * this.canvas.width / 2, 0, this.canvas.width);
+        const py = clamp(this.canvas.height / 2 + y * this.canvas.height / 2, 0, this.canvas.height);
+
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.fillStyle = "rgb(0,0,0)";
+        this.ctx.moveTo(this.canvas.width / 2, this.canvas.height / 2);
+        this.ctx.lineTo(px, py);
+        this.ctx.stroke();
+    }
+    
+    onFormSubmit(event) {
+        event.preventDefault();
+        
+        const playerName = this.nameInput.value;
+        if (!playerName || playerName.length < 3) {
+            this.showError('Player name must be at least 3 characters long');
+            return;
+        }
+
+        this.playerName = playerName;
+        this.state = 'running';
+        this.changeView(this.runningDiv);
+        this.updateCanvas(0.0, 0.0);
+    }
+    
+    onDeviceMotion(event) {
+        if (this.state === 'loading') {
+            if (event.accelerationIncludingGravity.x !== null && 
+                event.accelerationIncludingGravity.y !== null && 
+                event.accelerationIncludingGravity.z !== null) {
+                this.state = 'register';
+                this.changeView(this.registerDiv);
+            } else {
+                this.showError('Device Motion is not supported');
+                document.removeEventListener('devicemotion', this.onDeviceMotion);
+            }
+            return
+        }
+        
+        if (this.state !== 'running') {
+            let x = event.accelerationIncludingGravity.x;
+            let y = event.accelerationIncludingGravity.y;
+            const mag = Math.sqrt(x * x + y * y);
+            if (mag > 1.0) {
+                x /= mag;
+                y /= mag;
+            }
+            this.updateCanvas(x, y);
+        }
+    }
+}
+
+const application = new Application();
+
+application.load()

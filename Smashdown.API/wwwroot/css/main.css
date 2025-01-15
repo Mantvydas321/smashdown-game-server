@@ -1,0 +1,40 @@
+body {
+    background-color: #eff0f5;
+    max-width: max-content;
+    margin: auto;
+}
+
+.title-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    
+    h1 {
+        height: 2rem;
+    }
+    
+    img {
+        margin-right: 1rem;
+        height: 3rem;
+    }
+}
+
+#player-form {
+    display: flex;
+    flex-direction: column;
+}
+
+#error-container {
+    color: rgb(249, 66, 58);
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+#running-container {
+    text-align: center;
+}
+
+canvas{
+    border: 1px solid black;
+    margin: auto;
+}
