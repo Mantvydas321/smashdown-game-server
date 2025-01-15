@@ -20,7 +20,7 @@ jobs:
         type=raw,value=latest-test
         type=raw,value=1.0.${{ github.run_number }}-test
       context: .
-      dockerfile: Smashdown.API/Dockerfile
+      dockerfile: Dockerfile
       runs-on: e2e
     secrets:
       registry_username: ${{ secrets.registry_username_local }}

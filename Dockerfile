@@ -34,6 +34,7 @@ FROM hub.psrv.no/dockerfiles/dotnet/aspnet:8.0 AS final
 
 # Change timezone to local time
 ENV TZ=Europe/Oslo
+
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 EXPOSE 80
@@ -41,4 +42,4 @@ EXPOSE 80
 COPY --from=dotnet_build_step_2 /app /app
 
 WORKDIR /app
-ENTRYPOINT ["dotnet", "Smashdown.API"]
+ENTRYPOINT ["dotnet", "Smashdown.API.dll"]
