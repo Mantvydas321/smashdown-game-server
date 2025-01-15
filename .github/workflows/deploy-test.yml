@@ -25,3 +25,16 @@ jobs:
     secrets:
       registry_username: ${{ secrets.registry_username_local }}
       registry_password: ${{ secrets.registry_password_local }}
+
+  deploy:
+    uses: cloud/cicd/.github/workflows/deploy.yml@main
+    needs: build
+    name: Deploy
+    with:
+      clusters: test-1
+      namespace: evrycs-on-containers-web
+      deployment: smashdown
+      tag: 1.0.${{ github.run_number }}-test
+      runs-on: e2e
+    secrets:
+      personal_access_token: ${{ secrets.personal_access_token }}
