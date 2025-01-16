@@ -2,6 +2,21 @@ function clamp(value, min, max) {
     return Math.min(Math.max(value, min), max);
 }
 
+function checkIfIos() {
+    return [
+            'iPad Simulator',
+            'iPhone Simulator',
+            'iPod Simulator',
+            'iPad',
+            'iPhone',
+            'iPod'
+        ].includes(navigator.platform)
+        // iPad on iOS 13 detection
+        || (navigator.userAgent.includes("Mac") && "ontouchend" in document)
+}
+
+const ios = checkIfIos();
+
 const connection = new signalR.HubConnectionBuilder()
     .withUrl("/signalr")
     .withAutomaticReconnect()
@@ -67,7 +82,7 @@ class Application {
 
         console.log('Application loaded');
     }
-    
+
     onConsentClick(event) {
         if ('requestPermission' in DeviceOrientationEvent) {
             console.log('Requesting permission for device motion');
@@ -150,13 +165,13 @@ class Application {
         this.playerName = playerName.trim();
         this.state = 'connecting';
         this.changeView(this.connectingDiv);
-        
+
         connection
             .start()
             .then(() => this.onConnected())
             .catch((error) => this.showError(error));
     }
-    
+
     async onConnected() {
         console.log('Connected to server');
         await connection.send('PlayerJoin', this.playerName);
@@ -192,7 +207,12 @@ class Application {
                 x = 0.0;
                 y = 0.0;
             }
-            
+
+            if (ios) {
+                x = -x;
+                y = -y;
+            }
+
             if (!this.throttle) {
                 this.throttle = true;
                 connection
