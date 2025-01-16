@@ -84,11 +84,8 @@ class Application {
     }
 
     updateCanvas(x, y) {
-        
-        //console.log(`x: ${x}, y: ${y}`);
-        
-        const px = clamp(this.canvas.width / 2 + -x * this.canvas.width / 2, 0, this.canvas.width);
-        const py = clamp(this.canvas.height / 2 + -y * this.canvas.height / 2, 0, this.canvas.height);
+        const px = clamp(this.canvas.width / 2 + x * this.canvas.width / 2, 0, this.canvas.width);
+        const py = clamp(this.canvas.height / 2 + y * this.canvas.height / 2, 0, this.canvas.height);
 
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.ctx.beginPath();
@@ -140,7 +137,7 @@ class Application {
                 x = 0.0;
                 y = 0.0;
             }
-            this.updateCanvas(x, y);
+            this.updateCanvas(-x, y);
         }
     }
 }
