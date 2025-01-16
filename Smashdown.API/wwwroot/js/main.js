@@ -49,6 +49,7 @@ class Application {
         }
 
         if ('requestPermission' in DeviceOrientationEvent) {
+            console.log('Requesting permission for device motion');
             DeviceOrientationEvent
                 .requestPermission()
                 .then((response) => {
@@ -120,7 +121,7 @@ class Application {
             return;
         }
 
-        this.playerName = playerName;
+        this.playerName = playerName.trim();
         this.state = 'running';
         this.changeView(this.runningDiv);
         this.updateCanvas(0.0, 0.0);
