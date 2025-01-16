@@ -55,7 +55,7 @@ class Application {
         this.consentButton.addEventListener('click', (event) => this.onConsentClick(event));
         this.form.addEventListener('submit', (event) => this.onFormSubmit(event));
 
-        console.log('Application initialized');
+        console.log('Application loaded');
     }
     
     onConsentClick(event) {
@@ -72,12 +72,12 @@ class Application {
                 })
                 .catch((error) => this.showError(error));
         } else {
-            console.log('Requesting permission for device motion');
             this.onConsentGranted();
         }
     }
 
     onConsentGranted() {
+        console.log('Device motion permission granted');
         addEventListener('devicemotion', (event) => this.onDeviceMotion(event));
     }
 
