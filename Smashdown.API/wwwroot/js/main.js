@@ -15,6 +15,24 @@ function checkIfIos() {
         || (navigator.userAgent.includes("Mac") && "ontouchend" in document)
 }
 
+function lockScreenOrientation() {
+    
+    if (!screen?.orientation?.type) {
+        console.error('Screen orientation not supported');
+        return;
+    }
+
+    if (!screen.orientation.type.startsWith('portrait')) {
+        console.error('Screen orientation must be portrait');
+        return;
+    }
+
+    if ("lock" in screen.orientation) {
+        console.error('Screen orientation lock is not supported');
+        screen.orientation.lock();
+    }
+}
+
 const ios = checkIfIos();
 
 const connection = new signalR.HubConnectionBuilder()
@@ -225,6 +243,8 @@ class Application {
         }
     }
 }
+
+lockScreenOrientation();
 
 const application = new Application();
 
