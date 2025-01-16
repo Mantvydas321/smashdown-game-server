@@ -1,21 +1,20 @@
-
 function clamp(value, min, max) {
     return Math.min(Math.max(value, min), max);
 }
 
 class Application {
-    
+
     constructor() {
         console.log('Application initializing');
-        
+
         this.state = 'loading';
         this.playerName = null;
-        
+
         this.loadingDiv = document.getElementById('loading-container');
         this.errorDiv = document.getElementById('error-container');
         this.registerDiv = document.getElementById('register-container');
         this.runningDiv = document.getElementById('running-container');
-        
+
         this.errorText = document.getElementById('error-text');
         this.form = document.getElementById('player-form');
         this.nameInput = document.getElementById('name-input');
@@ -29,35 +28,52 @@ class Application {
     load() {
         console.log('Application loading');
 
-        if (!this.loadingDiv || !this.errorDiv|| !this.registerDiv || !this.runningDiv ||
+        if (!this.loadingDiv || !this.errorDiv || !this.registerDiv || !this.runningDiv ||
             !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
         ) {
             this.showError('Loading error');
             return;
         }
-        
+
         let isDeviceMotionSupported = 'ondevicemotion' in window;
         if (!isDeviceMotionSupported) {
             this.showError('Device motion is not supported');
             return;
         }
 
-        addEventListener('devicemotion', (event) => this.onDeviceMotion(event));
         this.form.addEventListener('submit', (event) => this.onFormSubmit(event));
+        
+        const loadingCallback = () => {
+            addEventListener('devicemotion', (event) => this.onDeviceMotion(event));
+            console.log('Application loaded');
+        }
 
-        console.log('Application loading');
+        if ('requestPermission' in DeviceOrientationEvent) {
+            DeviceOrientationEvent
+                .requestPermission()
+                .then((response) => {
+                    if (response === 'granted') {
+                        loadingCallback();
+                    } else {
+                        this.showError('Device motion permission denied');
+                    }
+                })
+                .catch((error) => this.showError(error));
+        } else {
+            loadingCallback();
+        }
     }
-    
+
     showError(errorMsg) {
         console.error(errorMsg);
         this.state = 'error';
         this.errorText.textContent = errorMsg;
         this.changeView(this.errorDiv);
     }
-    
+
     changeView(viewDiv) {
         console.log(`Changing view to ${viewDiv.id}`);
-        
+
         if (viewDiv === this.loadingDiv) {
             this.loadingDiv.style.display = 'block';
         } else {
@@ -94,10 +110,10 @@ class Application {
         this.ctx.lineTo(px, py);
         this.ctx.stroke();
     }
-    
+
     onFormSubmit(event) {
         event.preventDefault();
-        
+
         const playerName = this.nameInput.value;
         if (!playerName || playerName.length < 3) {
             this.showError('Player name must be at least 3 characters long');
@@ -109,11 +125,11 @@ class Application {
         this.changeView(this.runningDiv);
         this.updateCanvas(0.0, 0.0);
     }
-    
+
     onDeviceMotion(event) {
         if (this.state === 'loading') {
-            if (event.accelerationIncludingGravity.x !== null && 
-                event.accelerationIncludingGravity.y !== null && 
+            if (event.accelerationIncludingGravity.x !== null &&
+                event.accelerationIncludingGravity.y !== null &&
                 event.accelerationIncludingGravity.z !== null) {
                 this.state = 'register';
                 this.changeView(this.registerDiv);
@@ -123,12 +139,12 @@ class Application {
             }
             return
         }
-        
+
         if (this.state === 'running') {
             let x = event.accelerationIncludingGravity.x;
             let y = event.accelerationIncludingGravity.y;
             let z = event.accelerationIncludingGravity.z;
-            
+
             const mag = Math.sqrt(x * x + y * y + z * z);
             if (mag > 1.0) {
                 x /= mag;
