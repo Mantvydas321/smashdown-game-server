@@ -4,17 +4,34 @@ function clamp(value, min, max) {
 
 class Application {
 
-    constructor() {
-        console.log('Application initializing');
+    state = 'loading';
+    playerName = null;
 
-        this.state = 'loading';
-        this.playerName = null;
+    // HTML views elements
+    loadingDiv = null;
+    errorDiv = null;
+    registerDiv = null;
+    runningDiv = null;
+
+    // HTML elements
+    errorText = null;
+    consentButton = null;
+    form = null;
+    nameInput = null;
+    canvas = null;
+
+    // Canvas context
+    ctx = null;
+
+    load() {
+        console.log('Application loading');
 
         this.loadingDiv = document.getElementById('loading-container');
         this.errorDiv = document.getElementById('error-container');
         this.registerDiv = document.getElementById('register-container');
         this.runningDiv = document.getElementById('running-container');
 
+        this.consentButton = document.getElementById('consent-button');
         this.errorText = document.getElementById('error-text');
         this.form = document.getElementById('player-form');
         this.nameInput = document.getElementById('name-input');
@@ -22,14 +39,8 @@ class Application {
 
         this.ctx = this.canvas.getContext('2d');
 
-        console.log('Application initialized');
-    }
-
-    load() {
-        console.log('Application loading');
-
         if (!this.loadingDiv || !this.errorDiv || !this.registerDiv || !this.runningDiv ||
-            !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
+            !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
         ) {
             this.showError('Loading error');
             return;
@@ -41,28 +52,33 @@ class Application {
             return;
         }
 
+        this.consentButton.addEventListener('click', (event) => this.onConsentClick(event));
         this.form.addEventListener('submit', (event) => this.onFormSubmit(event));
-        
-        const loadingCallback = () => {
-            addEventListener('devicemotion', (event) => this.onDeviceMotion(event));
-            console.log('Application loaded');
-        }
 
+        console.log('Application initialized');
+    }
+    
+    onConsentClick(event) {
         if ('requestPermission' in DeviceOrientationEvent) {
             console.log('Requesting permission for device motion');
             DeviceOrientationEvent
                 .requestPermission()
                 .then((response) => {
                     if (response === 'granted') {
-                        loadingCallback();
+                        this.onConsentGranted();
                     } else {
                         this.showError('Device motion permission denied');
                     }
                 })
                 .catch((error) => this.showError(error));
         } else {
-            loadingCallback();
+            console.log('Requesting permission for device motion');
+            this.onConsentGranted();
         }
+    }
+
+    onConsentGranted() {
+        addEventListener('devicemotion', (event) => this.onDeviceMotion(event));
     }
 
     showError(errorMsg) {
