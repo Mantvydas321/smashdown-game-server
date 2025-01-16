@@ -4,6 +4,7 @@
     <title>Smashdown</title>
     <link rel="stylesheet" href="css/main.css">
     <meta name="viewport" content="width=device-width, user-scalable=no">
+    <script src="lib/signalr-8.0.7.js"></script>
 </head>
 <body>
     <header>
@@ -28,6 +29,9 @@
                 <br>
                 <button type="submit">Join</button>
             </form>
+        </div>
+        <div id="connecting-container" style="display: none;">
+            <p>Connecting...</p>
         </div>
         <div id="running-container" style="display: none;">
             <canvas id="running-canvas" width="400" height="400"></canvas>

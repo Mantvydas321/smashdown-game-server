@@ -2,15 +2,24 @@ function clamp(value, min, max) {
     return Math.min(Math.max(value, min), max);
 }
 
+const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/signalr")
+    .withAutomaticReconnect()
+    .configureLogging(signalR.LogLevel.Information)
+    .build();
+
 class Application {
 
     state = 'loading';
     playerName = null;
+    throttle = false;
 
     // HTML views elements
     loadingDiv = null;
     errorDiv = null;
+    connectingDiv = null;
     registerDiv = null;
+
     runningDiv = null;
 
     // HTML elements
@@ -29,6 +38,7 @@ class Application {
         this.loadingDiv = document.getElementById('loading-container');
         this.errorDiv = document.getElementById('error-container');
         this.registerDiv = document.getElementById('register-container');
+        this.connectingDiv = document.getElementById('connecting-container');
         this.runningDiv = document.getElementById('running-container');
 
         this.consentButton = document.getElementById('consent-button');
@@ -39,7 +49,7 @@ class Application {
 
         this.ctx = this.canvas.getContext('2d');
 
-        if (!this.loadingDiv || !this.errorDiv || !this.registerDiv || !this.runningDiv ||
+        if (!this.loadingDiv || !this.errorDiv || !this.registerDiv || !this.connectingDiv || !this.runningDiv ||
             !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
         ) {
             this.showError('Loading error');
@@ -138,9 +148,21 @@ class Application {
         }
 
         this.playerName = playerName.trim();
+        this.state = 'connecting';
+        this.changeView(this.connectingDiv);
+        
+        connection
+            .start()
+            .then(() => this.onConnected())
+            .catch((error) => this.showError(error));
+    }
+    
+    async onConnected() {
+        console.log('Connected to server');
+        await connection.send('RegisterPlayer', this.playerName);
+        console.log('Player registered');
         this.state = 'running';
         this.changeView(this.runningDiv);
-        this.updateCanvas(0.0, 0.0);
     }
 
     onDeviceMotion(event) {
@@ -170,6 +192,15 @@ class Application {
                 x = 0.0;
                 y = 0.0;
             }
+            
+            if (!this.throttle) {
+                this.throttle = true;
+                connection
+                    .send('UpdatePlayer', this.playerName, x, y)
+                    .then(() => this.throttle = false)
+                    .catch(e => console.error(e));
+            }
+
             this.updateCanvas(-x, y);
         }
     }
