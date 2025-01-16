@@ -6,6 +6,8 @@ function clamp(value, min, max) {
 class Application {
     
     constructor() {
+        console.log('Application initializing');
+        
         this.state = 'loading';
         this.playerName = null;
         
@@ -20,9 +22,13 @@ class Application {
         this.canvas = document.getElementById('running-canvas');
 
         this.ctx = this.canvas.getContext('2d');
+
+        console.log('Application initialized');
     }
 
     load() {
+        console.log('Application loading');
+
         if (!this.loadingDiv || !this.errorDiv|| !this.registerDiv || !this.runningDiv ||
             !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
         ) {
@@ -38,15 +44,20 @@ class Application {
 
         addEventListener('devicemotion', (event) => this.onDeviceMotion(event));
         this.form.addEventListener('submit', (event) => this.onFormSubmit(event));
+
+        console.log('Application loading');
     }
     
     showError(errorMsg) {
+        console.error(errorMsg);
         this.state = 'error';
         this.errorText.textContent = errorMsg;
         this.changeView(this.errorDiv);
     }
     
     changeView(viewDiv) {
+        console.log(`Changing view to ${viewDiv.id}`);
+        
         if (viewDiv === this.loadingDiv) {
             this.loadingDiv.style.display = 'block';
         } else {
@@ -73,8 +84,11 @@ class Application {
     }
 
     updateCanvas(x, y) {
-        const px = clamp(this.canvas.width / 2 + x * this.canvas.width / 2, 0, this.canvas.width);
-        const py = clamp(this.canvas.height / 2 + y * this.canvas.height / 2, 0, this.canvas.height);
+        
+        //console.log(`x: ${x}, y: ${y}`);
+        
+        const px = clamp(this.canvas.width / 2 + -x * this.canvas.width / 2, 0, this.canvas.width);
+        const py = clamp(this.canvas.height / 2 + -y * this.canvas.height / 2, 0, this.canvas.height);
 
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.ctx.beginPath();
@@ -113,7 +127,7 @@ class Application {
             return
         }
         
-        if (this.state !== 'running') {
+        if (this.state === 'running') {
             let x = event.accelerationIncludingGravity.x;
             let y = event.accelerationIncludingGravity.y;
             let z = event.accelerationIncludingGravity.z;
