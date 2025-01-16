@@ -159,8 +159,8 @@ class Application {
     
     async onConnected() {
         console.log('Connected to server');
-        await connection.send('RegisterPlayer', this.playerName);
-        console.log('Player registered');
+        await connection.send('PlayerJoin', this.playerName);
+        console.log('Player joined');
         this.state = 'running';
         this.changeView(this.runningDiv);
     }
@@ -196,8 +196,8 @@ class Application {
             if (!this.throttle) {
                 this.throttle = true;
                 connection
-                    .send('UpdatePlayer', this.playerName, x, y)
-                    .then(() => this.throttle = false)
+                    .send('PlayerUpdate', x, y)
+                    .finally(() => this.throttle = false)
                     .catch(e => console.error(e));
             }
 
