@@ -55,7 +55,6 @@ public class SmashDownHub : Hub
     
     public async Task PlayerUpdate(double x, double y)
     {
-        _logger.LogInformation("Player {ConnectionId} updated position to ({X}, {Y})", Context.ConnectionId, x, y);
         await Clients
             .Group(ServerGroup)
             .SendAsync("Update", Context.ConnectionId, x, y);
