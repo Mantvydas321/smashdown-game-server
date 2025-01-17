@@ -16,7 +16,7 @@ function checkIfIos() {
 }
 
 function lockScreenOrientation() {
-    
+
     if (!screen?.orientation?.type) {
         console.error('Screen orientation not supported');
         return;
@@ -61,9 +61,12 @@ class Application {
     form = null;
     nameInput = null;
     canvas = null;
+    intervalText = null;
 
     // Canvas context
     ctx = null;
+    
+    sendData = false;
 
     load() {
         console.log('Application loading');
@@ -79,11 +82,12 @@ class Application {
         this.form = document.getElementById('player-form');
         this.nameInput = document.getElementById('name-input');
         this.canvas = document.getElementById('running-canvas');
+        this.intervalText = document.getElementById('update-interval');
 
         this.ctx = this.canvas.getContext('2d');
 
         if (!this.loadingDiv || !this.errorDiv || !this.registerDiv || !this.connectingDiv || !this.runningDiv ||
-            !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
+            !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx || !this.intervalText
         ) {
             this.showError('Loading error');
             return;
@@ -192,6 +196,10 @@ class Application {
 
     async onConnected() {
         console.log('Connected to server');
+        
+        connection.on('GameStart', () => this.sendData = true);
+        connection.on('GameEnd', () => this.sendData = false);
+        
         await connection.send('PlayerJoin', this.playerName);
         console.log('Player joined');
         this.state = 'running';
@@ -207,9 +215,8 @@ class Application {
                 this.changeView(this.registerDiv);
             } else {
                 this.showError('Device Motion is not supported');
-                document.removeEventListener('devicemotion', this.onDeviceMotion);
             }
-            return
+            return;
         }
 
         if (this.state === 'running') {
@@ -230,8 +237,10 @@ class Application {
                 x = -x;
                 y = -y;
             }
-
-            if (!this.throttle) {
+            
+            this.intervalText.textContent = event.interval;
+            
+            if (!this.throttle && this.sendData) {
                 this.throttle = true;
                 connection
                     .send('PlayerUpdate', x, y)
