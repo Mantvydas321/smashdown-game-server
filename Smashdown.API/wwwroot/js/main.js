@@ -45,7 +45,8 @@ class Application {
 
     state = 'loading';
     playerName = null;
-    throttle = false;
+    sending = false;
+    lastSent = new Date();
 
     // HTML views elements
     loadingDiv = null;
@@ -65,8 +66,6 @@ class Application {
 
     // Canvas context
     ctx = null;
-    
-    sendData = false;
 
     load() {
         console.log('Application loading');
@@ -82,12 +81,11 @@ class Application {
         this.form = document.getElementById('player-form');
         this.nameInput = document.getElementById('name-input');
         this.canvas = document.getElementById('running-canvas');
-        this.intervalText = document.getElementById('update-interval');
 
         this.ctx = this.canvas.getContext('2d');
 
         if (!this.loadingDiv || !this.errorDiv || !this.registerDiv || !this.connectingDiv || !this.runningDiv ||
-            !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx || !this.intervalText
+            !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
         ) {
             this.showError('Loading error');
             return;
@@ -219,7 +217,10 @@ class Application {
             return;
         }
 
-        if (this.state === 'running') {
+        const now = new Date();
+        const delta = now - this.lastSent;
+        
+        if (this.state === 'running' && this.sendData && !this.sending && delta > 100) {
             let x = event.accelerationIncludingGravity.x;
             let y = event.accelerationIncludingGravity.y;
             let z = event.accelerationIncludingGravity.z;
@@ -238,16 +239,13 @@ class Application {
                 y = -y;
             }
             
-            this.intervalText.textContent = event.interval;
+            this.sending = true;
+            this.lastSent = now;
+            connection
+                .send('PlayerUpdate', x, y)
+                .finally(() => this.throttle = false)
+                .catch(e => console.error(e));
             
-            if (!this.throttle && this.sendData) {
-                this.throttle = true;
-                connection
-                    .send('PlayerUpdate', x, y)
-                    .finally(() => this.throttle = false)
-                    .catch(e => console.error(e));
-            }
-
             this.updateCanvas(-x, y);
         }
     }
