@@ -134,6 +134,8 @@ canvas {
 @media (max-width: 480px) {
     .nav-items h1 {
         font-size: 1.5rem;
+        position: relative;
+        bottom: 0.1rem;
     }
     
     main {
@@ -150,6 +152,8 @@ canvas {
 @media (max-width: 430px) {
     .nav-items h1 {
         font-size: 1.9rem;
+        position: relative;
+        bottom: 0.1rem;
     }
     
     .nav-items img {
@@ -161,6 +165,8 @@ canvas {
 @media (max-width: 412px) {
     .nav-items h1 {
         font-size: 1.8rem;
+        position: relative;
+        bottom: 0.1rem;
     }
     
     .nav-items img {
@@ -172,6 +178,8 @@ canvas {
 @media (max-width: 390px) {
     .nav-container .nav-items h1 {
         font-size: 1.75rem !important;
+        position: relative;
+        bottom: 0.1rem;
     }
     
     .nav-items img {
@@ -183,6 +191,8 @@ canvas {
 @media screen and (max-width: 375px) {
     .nav-container .nav-items h1 {
         font-size: 1.7rem !important;
+        position: relative;
+        bottom: 0.1rem;
     }
     
     .nav-container .nav-items img {
@@ -193,6 +203,8 @@ canvas {
 @media screen and (min-width: 361px) and (max-width: 374px) {
     .nav-container .nav-items h1 {
         font-size: 1.7rem !important;
+        position: relative;
+        bottom: 0.1rem;
     }
     
     .nav-items img {
@@ -204,6 +216,8 @@ canvas {
 @media (max-width: 360px) {
     .nav-container .nav-items h1 {
         font-size: 1.60rem !important;
+        position: relative;
+        bottom: 0.1rem;
     }
     
     .nav-items img {
@@ -220,8 +234,11 @@ canvas {
     }
 }
 
+/* IPhone XR */
 @media (max-width: 414px) {
     .nav-items h1 {
+        position: relative;
+        bottom: 0.1rem;
         font-size: 1.9rem;
     }
     
