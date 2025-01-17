@@ -9,9 +9,7 @@ public class SmashDownHub : Hub
     private const string ServerGroup = "server";
     
     private static readonly ConcurrentDictionary<string, string> Players = new();
-    
     private readonly ILogger<SmashDownHub> _logger;
-    private readonly Random _random = new Random();
     
     public SmashDownHub(ILogger<SmashDownHub> logger)
     {
@@ -20,58 +18,44 @@ public class SmashDownHub : Hub
 
     public void ServerJoin()
     {
-        _logger.LogInformation("Server joined");
+        _logger.LogInformation("Server {ConnectionId} joined", Context.ConnectionId);
         Groups.AddToGroupAsync(Context.ConnectionId, ServerGroup);
     }
 
     public void PlayerJoin(string playerName)
     {
-        _logger.LogInformation($"Player '{playerName}' joined");
+        _logger.LogInformation("Player {ConnectionId} with name '{Name}' joined", Context.ConnectionId, playerName);
         Players[Context.ConnectionId] = playerName;
         Groups.AddToGroupAsync(Context.ConnectionId, PlayerGroup);
     }
     
-    public int ServerGetPlayerCount()
+    public List<(string, string)> ServerGetPlayers()
     {
-        return Players.Count;
-    }
-
-    public List<(string, string)> ServerStartGame()
-    {
-        // Copy the players
-        var players = Players
+        _logger.LogInformation("Server {ConnectionId} requested players", Context.ConnectionId);
+        return Players
             .ToArray()
             .Select(s => (s.Value, s.Key))
             .ToList();
+    }
 
-        // If there are less than 2 players, return an empty list
-        if (players.Count < 2)
-        {
-            return new List<(string, string)>();
-        }
-        
-        // get max 8 random the players
-        var randomPlayers = players
-            .OrderBy(_ => _random.Next())
-            .Take(8)
-            .ToList();
-        
-        // Send the game start message to the selected players
-        foreach (var (id, _) in randomPlayers)
+    public void ServerStartGame(string[] playerIds)
+    {
+        _logger.LogInformation("Server {ConnectionId} started game for players {PlayerIds}", Context.ConnectionId, playerIds);
+        foreach (var id in playerIds)
         {
             Clients.User(id).SendAsync("GameStart");
         }
-
-        return randomPlayers;
     }
 
     public void ServerEndGame()
     {
-        Clients.Group("players").SendAsync("GameEnd");
+        _logger.LogInformation("Server {ConnectionId} ended game", Context.ConnectionId);
+        Clients.Group(PlayerGroup).SendAsync("GameEnd");
     }
     
     public async Task PlayerUpdate(double x, double y)
     {
+        _logger.LogInformation("Player {ConnectionId} updated position to ({X}, {Y})", Context.ConnectionId, x, y);
         await Clients
             .Group(ServerGroup)
             .SendAsync("Update", Context.ConnectionId, x, y);
@@ -80,7 +64,7 @@ public class SmashDownHub : Hub
     public override Task OnDisconnectedAsync(Exception? exception)
     {
         Players.Remove(Context.ConnectionId, out var name);
-        _logger.LogInformation($"Player '{name}' disconnected");
+        _logger.LogInformation("Player {ConnectionId} with name '{Name}' disconnected", Context.ConnectionId, name);
         return Task.CompletedTask;
     }
 }
