@@ -219,8 +219,7 @@ class Application {
 
         const now = new Date();
         const delta = now - this.lastSent;
-        
-        if (this.state === 'running' && this.sendData && !this.sending && delta > 100) {
+        if (this.state === 'running' && delta > 100) {
             let x = event.accelerationIncludingGravity.x;
             let y = event.accelerationIncludingGravity.y;
             let z = event.accelerationIncludingGravity.z;
@@ -239,14 +238,16 @@ class Application {
                 y = -y;
             }
             
-            this.sending = true;
-            this.lastSent = now;
-            connection
-                .send('PlayerUpdate', x, y)
-                .finally(() => this.throttle = false)
-                .catch(e => console.error(e));
-            
+            if (this.sendData && !this.sending) {
+                this.sending = true;
+                connection
+                    .send('PlayerUpdate', x, y)
+                    .finally(() => this.sending = false)
+                    .catch(e => console.error(e));
+            }
+
             this.updateCanvas(-x, y);
+            this.lastSent = now;
         }
     }
 }
