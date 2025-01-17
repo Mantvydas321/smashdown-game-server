@@ -62,7 +62,6 @@ class Application {
     form = null;
     nameInput = null;
     canvas = null;
-    intervalText = null;
 
     // Canvas context
     ctx = null;
@@ -195,8 +194,14 @@ class Application {
     async onConnected() {
         console.log('Connected to server');
         
-        connection.on('GameStart', () => this.sendData = true);
-        connection.on('GameEnd', () => this.sendData = false);
+        connection.on('GameStart', () => {
+            this.sendData = true;
+            console.log('Game started');
+        });
+        connection.on('GameEnd', () => {
+            this.sendData = false;
+            console.log('Game ended');
+        });
         
         await connection.send('PlayerJoin', this.playerName);
         console.log('Player joined');
@@ -217,9 +222,7 @@ class Application {
             return;
         }
 
-        const now = new Date();
-        const delta = now - this.lastSent;
-        if (this.state === 'running' && delta > 100) {
+        if (this.state === 'running') {
             let x = event.accelerationIncludingGravity.x;
             let y = event.accelerationIncludingGravity.y;
             let z = event.accelerationIncludingGravity.z;
@@ -237,9 +240,12 @@ class Application {
                 x = -x;
                 y = -y;
             }
-            
-            if (this.sendData && !this.sending) {
+
+            const now = new Date();
+            const delta = now - this.lastSent;
+            if (this.sendData && !this.sending && delta > 50) {
                 this.sending = true;
+                this.lastSent = now;
                 connection
                     .send('PlayerUpdate', x, y)
                     .finally(() => this.sending = false)
@@ -247,7 +253,6 @@ class Application {
             }
 
             this.updateCanvas(-x, y);
-            this.lastSent = now;
         }
     }
 }
