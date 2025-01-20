@@ -15,6 +15,7 @@ function checkIfIos() {
         || (navigator.userAgent.includes("Mac") && "ontouchend" in document)
 }
 
+
 const ios = checkIfIos();
 
 const connection = new signalR.HubConnectionBuilder()
@@ -181,11 +182,11 @@ class Application {
             console.log(`New game '${gameId}', joining`);
             this.gameId = gameId;
             this.sendData = false;
-            
+
             connection.send('PlayerJoinGame', gameId, this.playerName)
                 .then(() => console.log(`Player '${this.playerName}' joined game '${gameId}'`))
                 .catch(e => console.error('Error joining game', e));
-            
+
         });
 
         connection.on('GameStart', (gameId) => {
@@ -202,7 +203,7 @@ class Application {
             this.sendData = false;
             this.gameId = null
         });
-        
+
         await connection.send('PlayerJoin', this.playerName);
         console.log('Player joined');
         this.state = 'running';
@@ -256,8 +257,20 @@ class Application {
             this.updateCanvas(-x, y);
         }
     }
+
+    tryWakeLock() {
+        if (!("wakeLock" in navigator)) {
+            console.warn("Wake Lock API not supported");
+            return;
+        }
+
+        navigator.wakeLock.request("screen")
+            .then(sentinel => this.wakeLockSentinel = sentinel)
+            .then(() => console.log("Wake Lock acquired"))
+            .catch((error) => console.error("Wake Lock error", error));
+    }
 }
 
 const application = new Application();
-
+application.tryWakeLock();
 application.load()
