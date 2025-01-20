@@ -27,7 +27,8 @@ class Application {
 
     state = 'loading';
     playerName = null;
-    sending = false;
+    gameId = null;
+    sendData = false;
     lastSent = new Date();
 
     // HTML views elements
@@ -175,14 +176,31 @@ class Application {
 
     async onConnected() {
         console.log('Connected to server');
-        
-        connection.on('GameStart', () => {
-            this.sendData = true;
-            console.log('Game started');
-        });
-        connection.on('GameEnd', () => {
+
+        connection.on('GameNew', (gameId) => {
+            console.log(`New game '${gameId}', joining`);
+            this.gameId = gameId;
             this.sendData = false;
-            console.log('Game ended');
+            
+            connection.send('PlayerJoinGame', gameId, this.playerName)
+                .then(() => console.log(`Player '${this.playerName}' joined game '${gameId}'`))
+                .catch(e => console.error('Error joining game', e));
+            
+        });
+
+        connection.on('GameStart', (gameId) => {
+            if (this.gameId === gameId) {
+                this.sendData = true;
+                console.log(`Game staring '${gameId}', sending data`);
+            } else {
+                console.warn(`Game staring '${gameId}', incorrect game id`);
+            }
+        });
+
+        connection.on('GameEnd', () => {
+            console.log('Game ended, stopping data');
+            this.sendData = false;
+            this.gameId = null
         });
         
         await connection.send('PlayerJoin', this.playerName);
@@ -225,11 +243,12 @@ class Application {
 
             const now = new Date();
             const delta = now - this.lastSent;
-            if (this.sendData && !this.sending && delta > 50) {
+
+            if (this.sendData && this.gameId && !this.sending && delta > 50) {
                 this.sending = true;
                 this.lastSent = now;
                 connection
-                    .send('PlayerUpdate', x, y)
+                    .send('PlayerUpdate', this.gameId, x, y)
                     .finally(() => this.sending = false)
                     .catch(e => console.error(e));
             }

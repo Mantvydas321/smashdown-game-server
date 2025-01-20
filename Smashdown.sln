@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Smashdown.API", "Smashdown.API\Smashdown.API.csproj", "{D66EC906-F239-4C0B-9ACC-24DAF042A324}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Smashdown.CLI", "Smashdown.CLI\Smashdown.CLI.csproj", "{2DF18F01-4C40-443C-A42D-04B83037AB50}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +14,9 @@ Global
 		{D66EC906-F239-4C0B-9ACC-24DAF042A324}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D66EC906-F239-4C0B-9ACC-24DAF042A324}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D66EC906-F239-4C0B-9ACC-24DAF042A324}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2DF18F01-4C40-443C-A42D-04B83037AB50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2DF18F01-4C40-443C-A42D-04B83037AB50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2DF18F01-4C40-443C-A42D-04B83037AB50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2DF18F01-4C40-443C-A42D-04B83037AB50}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
