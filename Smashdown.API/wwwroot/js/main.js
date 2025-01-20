@@ -102,6 +102,13 @@ class Application {
         } else {
             this.onConsentGranted();
         }
+
+        if ("wakeLock" in navigator) {
+            navigator.wakeLock.request("screen")
+                .then(sentinel => this.wakeLockSentinel = sentinel)
+                .then(() => console.log("Wake Lock acquired"))
+                .catch((error) => console.error("Wake Lock error", error));
+        }
     }
 
     onConsentGranted() {
@@ -257,20 +264,7 @@ class Application {
             this.updateCanvas(-x, y);
         }
     }
-
-    tryWakeLock() {
-        if (!("wakeLock" in navigator)) {
-            console.warn("Wake Lock API not supported");
-            return;
-        }
-
-        navigator.wakeLock.request("screen")
-            .then(sentinel => this.wakeLockSentinel = sentinel)
-            .then(() => console.log("Wake Lock acquired"))
-            .catch((error) => console.error("Wake Lock error", error));
-    }
 }
 
 const application = new Application();
-application.tryWakeLock();
 application.load()
