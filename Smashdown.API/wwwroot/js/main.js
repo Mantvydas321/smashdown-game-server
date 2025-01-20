@@ -28,6 +28,7 @@ class Application {
 
     state = 'loading';
     playerName = null;
+    phoneNumber = null;
     gameId = null;
     sendData = false;
     lastSent = new Date();
@@ -63,12 +64,14 @@ class Application {
         this.errorText = document.getElementById('error-text');
         this.form = document.getElementById('player-form');
         this.nameInput = document.getElementById('name-input');
+        this.phoneNumberInput = document.getElementById('phone-input');
         this.canvas = document.getElementById('running-canvas');
 
         this.ctx = this.canvas.getContext('2d');
 
         if (!this.loadingDiv || !this.errorDiv || !this.registerDiv || !this.connectingDiv || !this.runningDiv ||
-            !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.canvas || !this.ctx
+            !this.consentButton || !this.errorText || !this.form || !this.nameInput || !this.phoneNumberInput ||
+            !this.canvas || !this.ctx
         ) {
             this.showError('Loading error');
             return;
@@ -172,6 +175,13 @@ class Application {
             return;
         }
 
+        const phoneNumber = this.phoneNumberInput.value;
+        if (phoneNumber.length !== 8) {
+            this.showError('Phone number must be 8 characters long');
+            return;
+        }
+
+        this.phoneNumber = phoneNumber;
         this.playerName = playerName.trim();
         this.state = 'connecting';
         this.changeView(this.connectingDiv);
@@ -211,7 +221,7 @@ class Application {
             this.gameId = null
         });
 
-        await connection.send('PlayerJoin', this.playerName);
+        await connection.send('PlayerJoin', this.playerName, this.phoneNumber);
         console.log('Player joined');
         this.state = 'running';
         this.changeView(this.runningDiv);
