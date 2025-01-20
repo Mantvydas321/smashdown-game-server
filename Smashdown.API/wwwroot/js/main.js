@@ -15,7 +15,6 @@ function checkIfIos() {
         || (navigator.userAgent.includes("Mac") && "ontouchend" in document)
 }
 
-
 const ios = checkIfIos();
 
 const connection = new signalR.HubConnectionBuilder()
@@ -64,7 +63,6 @@ class Application {
         this.errorText = document.getElementById('error-text');
         this.form = document.getElementById('player-form');
         this.nameInput = document.getElementById('name-input');
-        this.phoneNumberInput = document.getElementById('phone-input');
         this.canvas = document.getElementById('running-canvas');
 
         this.ctx = this.canvas.getContext('2d');

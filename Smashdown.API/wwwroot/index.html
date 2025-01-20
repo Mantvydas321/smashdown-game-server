@@ -2,48 +2,48 @@
 <html lang="en">
 <head>
     <title>Smashdown</title>
-    <link rel="icon" type="image/x-icon" href="./img/favicon.ico" />
+    <link rel="icon" type="image/x-icon" href="./img/favicon.ico"/>
     <link rel="stylesheet" href="css/main.css">
     <meta name="viewport" content="width=device-width, user-scalable=no">
     <script src="lib/signalr-8.0.7.js"></script>
 </head>
 <body>
-    <header>
-        <div class="nav-container">
-            <div class="nav-items">
-                <img src="./svg/TE Lockup RGB BLUE.svg" alt="tietoevry logo"/>
-                <h1>SmashDown</h1>
-            </div>
+<header>
+    <div class="nav-container">
+        <div class="nav-items">
+            <img src="./svg/TE-Lockup-RGB-BLUE.svg" alt="tietoevry logo"/>
+            <h1>SmashDown</h1>
         </div>
-    
-    </header>
-    <main>
-        <div id="loading-container" class="information-card">
-            <p>
-                To play this game, you need to give the website access to your device's accelerometer.
-            </p>
-            <button id="consent-button">Give Access</button>
-        </div>
-        <div id="error-container" style="display: none;">
-            <p id="error-text"></p>
-            <a href="/">Reload</a>
-        </div>
-        <div id="register-container" style="display: none;">
-            <form id="player-form">
-                <label for="name-input">Player Name:</label>
-                <input id="name-input" placeholder="Name" min="3" required>
-                <label for="phone-input">Phone Number:</label>
-                <input type="text" id="phone-input" placeholder="Phone Number (8 numbers)" pattern="[0-9]{8}" required>
-                <button type="submit">Join</button>
-            </form>
-        </div>
-        <div id="connecting-container" style="display: none;">
-            <p>Connecting...</p>
-        </div>
-        <div id="running-container" style="display: none;">
-            <canvas id="running-canvas" width="400" height="400"></canvas>
-        </div>
-    </main>
+    </div>
+
+</header>
+<main>
+    <div id="loading-container" class="information-card">
+        <p>
+            To play this game, you need to give the website access to your device's accelerometer.
+        </p>
+        <button id="consent-button">Give Access</button>
+    </div>
+    <div id="error-container" style="display: none;">
+        <p id="error-text"></p>
+        <a href="/">Reload</a>
+    </div>
+    <div id="register-container" style="display: none;">
+        <form id="player-form">
+            <label for="name-input">Player Name:</label>
+            <input id="name-input" placeholder="Name" min="3" required>
+            <label for="phone-input">Phone Number:</label>
+            <input type="text" id="phone-input" placeholder="Phone Number (8 numbers)" pattern="[0-9]{8}" required>
+            <button type="submit">Join</button>
+        </form>
+    </div>
+    <div id="connecting-container" style="display: none;">
+        <p>Connecting...</p>
+    </div>
+    <div id="running-container" style="display: none;">
+        <canvas id="running-canvas" width="400" height="400"></canvas>
+    </div>
+</main>
 </body>
 <script src="js/main.js"></script>
 </html>
