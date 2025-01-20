@@ -39,11 +39,12 @@ public class SmashDownHub : Hub
         await Clients.Group(PlayerGroup).SendAsync("GameEnd", gameId);
     }
 
-    public async Task PlayerJoin(string playerName)
+    public async Task PlayerJoin(string playerName, string phoneNumber)
     {
-        _logger.LogInformation("Player '{ConnectionId}' with name '{Name}' joined", Context.ConnectionId, playerName);
+        _logger.LogInformation("Player '{ConnectionId}' with name '{Name}' and phone number '{PhoneNumber}' joined", Context.ConnectionId, playerName, phoneNumber);
         Context.Items[NameContextKey] = playerName;
         await Groups.AddToGroupAsync(Context.ConnectionId, PlayerGroup);
+        //TODO save name and phoneNumber to database
     }
 
     public async Task PlayerJoinGame(string gameId, string playerName)
