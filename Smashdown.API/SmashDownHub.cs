@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using Smashdown.API.Database;
 
 namespace Smashdown.API;
 
@@ -9,8 +10,9 @@ public class SmashDownHub : Hub
     private const string NameContextKey = "Name";
 
     private readonly ILogger<SmashDownHub> _logger;
+    private readonly DatabaseContext _context;
 
-    public SmashDownHub(ILogger<SmashDownHub> logger)
+    public SmashDownHub(ILogger<SmashDownHub> logger, DatabaseContext context)
     {
         _logger = logger;
     }
@@ -48,7 +50,14 @@ public class SmashDownHub : Hub
         _logger.LogInformation("Player '{ConnectionId}' with name '{Name}' and phone number '{PhoneNumber}' joined", Context.ConnectionId, playerName, phoneNumber);
         Context.Items[NameContextKey] = playerName;
         await Groups.AddToGroupAsync(Context.ConnectionId, PlayerGroup);
-        //TODO save name and phoneNumber to database
+
+        var user = new UserEntity()
+        {
+            Username = playerName,
+            PhoneNumber = phoneNumber
+        };
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
     }
 
     public async Task PlayerReady(string playerName)
