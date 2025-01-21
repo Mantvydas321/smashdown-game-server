@@ -20,22 +20,26 @@ public class SmashDownHub : Hub
         _logger.LogInformation("Server '{ConnectionId}' joined", Context.ConnectionId);
         await Groups.AddToGroupAsync(Context.ConnectionId, ServerGroup);
     }
-
-    public async Task ServerGameNew(string gameId)
-    {
-        _logger.LogInformation("Server '{ConnectionId}' creating new game '{GameId}'", Context.ConnectionId, gameId);
-        await Clients.Group(PlayerGroup).SendAsync("GameNew", gameId);
-    }
     
     public async Task ServerGameStart(string gameId, string[] playerIds)
     {
         _logger.LogInformation("Server '{ConnectionId}' staring game '{GameId}' with players '{Players}'", Context.ConnectionId, gameId, playerIds);
+        
+        // Add server to game group
+        await Groups.AddToGroupAsync(Context.ConnectionId, gameId);
+        
+        // Notify players that the game has started
         await Task.WhenAll(playerIds.Select(playerId => Clients.Client(playerId).SendAsync("GameStart", gameId)));
     }
     
     public async Task ServerEndGame(string gameId)
     {
         _logger.LogInformation("Server '{ConnectionId}' ending game '{GameId}'", Context.ConnectionId, gameId);
+        
+        // Remove server from game group
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, gameId);
+        
+        // Notify players that the game has ended
         await Clients.Group(PlayerGroup).SendAsync("GameEnd", gameId);
     }
 
@@ -47,16 +51,16 @@ public class SmashDownHub : Hub
         //TODO save name and phoneNumber to database
     }
 
-    public async Task PlayerJoinGame(string gameId, string playerName)
+    public async Task PlayerReady(string playerName)
     {
-        _logger.LogInformation("Player '{ConnectionId}' with name '{Name}' joined game '{GameId}'", Context.ConnectionId, playerName, gameId);
-        await Clients.Group(ServerGroup).SendAsync("PlayerJoinGame", Context.ConnectionId, gameId, playerName);
+        await Clients.Group(ServerGroup).SendAsync("PlayerReady", Context.ConnectionId, playerName);
     }
 
     public async Task PlayerUpdate(string gameId, float x, float y)
     {
+        // Send the player's position to game group
         await Clients
-            .Group(ServerGroup)
+            .Group(gameId)
             .SendAsync("Update", Context.ConnectionId, gameId, x, y);
     }
 

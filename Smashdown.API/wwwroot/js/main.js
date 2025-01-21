@@ -194,24 +194,19 @@ class Application {
     async onConnected() {
         console.log('Connected to server');
 
-        connection.on('GameNew', (gameId) => {
-            console.log(`New game '${gameId}', joining`);
-            this.gameId = gameId;
-            this.sendData = false;
-
-            connection.send('PlayerJoinGame', gameId, this.playerName)
-                .then(() => console.log(`Player '${this.playerName}' joined game '${gameId}'`))
-                .catch(e => console.error('Error joining game', e));
-
-        });
+        setInterval(() => {
+            connection.send('PlayerReady', this.playerName)
+                .catch(e => console.error('Error sending player ready', e));
+        }, 1000);
 
         connection.on('GameStart', (gameId) => {
-            if (this.gameId === gameId) {
-                this.sendData = true;
-                console.log(`Game staring '${gameId}', sending data`);
-            } else {
-                console.warn(`Game staring '${gameId}', incorrect game id`);
+            if (this.gameId) {
+                console.warn(`Starting new game '${gameId}' while already in game '${this.gameId}'`);
             }
+
+            this.gameId = gameId;
+            this.sendData = true;
+            console.log(`Game staring '${gameId}', sending data`);
         });
 
         connection.on('GameEnd', () => {
