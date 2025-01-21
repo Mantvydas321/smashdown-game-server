@@ -1,0 +1,24 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-prod:${{github.ref}}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: cloud/cicd/.github/workflows/build.yml@main
+    name: Docker Build
+    with:
+      image_name: hub.psrv.no/microservices/ecs-smashdown
+      tags: |
+        type=raw,value=latest
+        type=raw,value=1.0.${{ github.run_number }}
+      context: .
+      dockerfile: Dockerfile
+      runs-on: e2e
+    secrets:
+      registry_username: ${{ secrets.registry_username_local }}
+      registry_password: ${{ secrets.registry_password_local }}
