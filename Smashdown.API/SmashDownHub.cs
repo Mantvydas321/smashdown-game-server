@@ -15,6 +15,7 @@ public class SmashDownHub : Hub
     public SmashDownHub(ILogger<SmashDownHub> logger, DatabaseContext context)
     {
         _logger = logger;
+        _context = context;
     }
 
     public async Task ServerJoin()
