@@ -74,10 +74,10 @@ public class SmashDownHub : Hub
             .SendAsync("Update", Context.ConnectionId, gameId, x, y);
     }
 
-    public override Task OnDisconnectedAsync(Exception? exception)
+    public override async Task OnDisconnectedAsync(Exception? exception)
     {
         Context.Items.TryGetValue(NameContextKey, out var name);
         _logger.LogInformation("'Connection {ConnectionId}' with name '{Name}' disconnected", Context.ConnectionId, name);
-        return Task.CompletedTask;
+        await Clients.Group(ServerGroup).SendAsync("PlayerDisconnected", Context.ConnectionId);
     }
 }
