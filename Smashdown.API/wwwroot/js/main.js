@@ -240,7 +240,7 @@ class Application {
             let z = event.accelerationIncludingGravity.z;
 
             const mag = Math.sqrt(x * x + y * y + z * z);
-            if (mag > 1.0) {
+            if (mag > 0.0) {
                 x /= mag;
                 y /= mag;
             } else {
@@ -252,6 +252,9 @@ class Application {
                 x = -x;
                 y = -y;
             }
+            
+            x = clamp(x * 2.0, -1, 1);
+            y = clamp(y * 2.0, -1, 1);
 
             const now = new Date();
             const delta = now - this.lastSent;
