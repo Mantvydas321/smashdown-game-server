@@ -175,8 +175,8 @@ class Application {
         }
 
         const phoneNumber = this.phoneNumberInput.value;
-        if (phoneNumber.length !== 8) {
-            this.showError('Phone number must be 8 characters long');
+        if (phoneNumber.length < 8) {
+            this.showError('Phone number must be at least 8 characters long');
             return;
         }
 
