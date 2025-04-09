@@ -1,0 +1,29 @@
+name: Pull Request GDPR Checklist
+
+on:
+  pull_request:
+    types: [opened]
+    branches:
+      - main
+      - master
+
+jobs:
+  comment:
+    name: Comment on PR
+    runs-on: e2e
+    permissions:
+      pull-requests: write
+    env:
+      PULL_REQUEST_GDPR_CHECKLIST: ${{ vars.PULL_REQUEST_GDPR_CHECKLIST }}
+    steps:
+      - name: Comment on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const checklist = process.env.PULL_REQUEST_GDPR_CHECKLIST;
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: checklist
+            });
